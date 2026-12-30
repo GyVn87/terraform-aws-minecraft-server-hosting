@@ -1,0 +1,1 @@
+server_jar_url = "https://piston-data.mojang.com/v1/objects/20079a472e74225dc17f924ae69eb7710b372f58/server.jar"

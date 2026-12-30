@@ -1,0 +1,24 @@
+#!/bin/bash
+
+export SERVER_JAR_URL= ${server_jar_url}
+export MC_DIR="/opt/minecraft"
+
+# Install Java
+apt update -y
+apt install -y openjdk-25-jre-headless wget
+
+# Download server.jar
+mkdir -p "$MC_DIR"
+wget -q "$SERVER_JAR_URL" -O "$MC_DIR/server.jar"
+echo "eula=true" > "$MC_DIR/eula.txt"
+
+# Create a startup script
+cat << 'EOF' > "$MC_DIR/start.sh"
+#!/bin/bash
+cd /opt/minecraft
+exec java -Xms3G -Xmx3G -jar server.jar --nogui
+EOF
+
+# Some persmisson's adjustments
+chmod +x "$MC_DIR/start.sh"
+chown -R ubuntu:ubuntu "$MC_DIR"
