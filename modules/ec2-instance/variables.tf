@@ -1,3 +1,8 @@
+variable "server_jar_url" {
+  description = "The URL where the server.jar file can be downloaded"
+  type        = string
+}
+
 variable "vpc_id" {
   description = "The VPC Id containing the server"
   type        = string
@@ -8,9 +13,15 @@ variable "subnet_id" {
   type        = string
 }
 
-variable "server_jar_url" {
-  description = "The URL where the server.jar file can be downloaded"
+variable "market_type" {
+  description = "Decides whether or not to use spot instance"
   type        = string
+  default     = "on-demand"
+
+  validation {
+    condition     = contains(["spot", "on-demand"], var.market_type)
+    error_message = "Varible 'market-type' only accepts: 'spot' or 'on-demand'"
+  }
 }
 
 variable "server_port" {
@@ -20,9 +31,14 @@ variable "server_port" {
 }
 
 variable "volume_size" {
-  description = "The storage size of the server (should be at least 12 GB)"
+  description = "The storage size of the server (GB)"
   type        = number
-  default     = 12
+  default     = 8
+
+  validation {
+    condition = var.volume_size >= 8
+    error_message = "volume_size should be equal to or greater than 8GB"
+  }
 }
 
 variable "instance_type" {

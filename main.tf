@@ -2,6 +2,7 @@ module "ec2_instance" {
   source = "./modules/ec2-instance"
 
   server_jar_url = var.server_jar_url
+  market_type    = var.market_type
   vpc_id         = module.network.vpc_id
   subnet_id      = module.network.public_subnet_id
   instance_type  = var.ec2_instance_type

@@ -9,10 +9,26 @@ variable "hosting_region" {
   default     = "ap-southeast-1" # Singapore
 }
 
-variable "ec2_volume_size" {
-  description = "The storage size of the server (should be at least 12 GB)"
+variable "market_type" {
+  description = "Decides whether or not to use spot instance"
+  type        = string
+  default     = "on-demand"
+
+  validation {
+    condition     = contains(["spot", "on-demand"], var.market_type)
+    error_message = "Varible 'market-type' only accepts: 'spot' or 'on-demand'"
+  }
+}
+
+variable "volume_size" {
+  description = "The storage size of the server (GB)"
   type        = number
-  default     = 12
+  default     = 8
+
+  validation {
+    condition = var.volume_size >= 8
+    error_message = "volume_size should be equal to or greater than 8GB"
+  }
 }
 
 variable "ec2_instance_type" {
