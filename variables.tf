@@ -26,7 +26,7 @@ variable "ec2_volume_size" {
   default     = 8
 
   validation {
-    condition = var.volume_size >= 8
+    condition     = var.ec2_volume_size >= 8
     error_message = "volume_size should be equal to or greater than 8GB"
   }
 }

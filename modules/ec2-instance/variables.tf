@@ -13,6 +13,11 @@ variable "subnet_id" {
   type        = string
 }
 
+variable "s3_bucket_arn" {
+  description = "The ARN of the bucket which the EC2 instance can access to"
+  type        = string
+}
+
 variable "market_type" {
   description = "Decides whether or not to use spot instance"
   type        = string
@@ -36,7 +41,7 @@ variable "volume_size" {
   default     = 8
 
   validation {
-    condition = var.volume_size >= 8
+    condition     = var.volume_size >= 8
     error_message = "volume_size should be equal to or greater than 8GB"
   }
 }

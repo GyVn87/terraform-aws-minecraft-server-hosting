@@ -1,10 +1,11 @@
+##### EC2 Instance
 resource "aws_instance" "server" {
   instance_type               = var.instance_type
   ami                         = data.aws_ami.ubuntu_server.id
   subnet_id                   = var.subnet_id
-  vpc_security_group_ids = [aws_security_group.server.id]
+  vpc_security_group_ids      = [aws_security_group.server.id]
   associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.allow_session_manager.name
+  iam_instance_profile        = aws_iam_instance_profile.this.name
   user_data = templatefile("${path.module}/templates/user_data.tftpl", {
     server_jar_url = var.server_jar_url
   })
@@ -40,6 +41,7 @@ data "aws_ami" "ubuntu_server" {
   }
 }
 
+##### Security group
 resource "aws_security_group" "server" {
   name   = "server-hosting-sg"
   vpc_id = var.vpc_id
@@ -72,13 +74,14 @@ resource "aws_vpc_security_group_egress_rule" "allow_internet_http" {
   to_port     = 80
 }
 
-resource "aws_iam_instance_profile" "allow_session_manager" {
-  name = "AllowSessionManager"
-  role = aws_iam_role.allow_session_manager.name
+##### IAM Role
+resource "aws_iam_instance_profile" "this" {
+  name = "Server-Hosting-IAM-Profile"
+  role = aws_iam_role.server.name
 }
 
-resource "aws_iam_role" "allow_session_manager" {
-  name               = "AllowSessionManager"
+resource "aws_iam_role" "server" {
+  name               = "Server-Hosting-IAM-Role"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
 }
 
@@ -95,6 +98,31 @@ data "aws_iam_policy_document" "assume_role" {
 
 resource "aws_iam_policy_attachment" "ssm_core" {
   name       = "ec2-ssm-core"
-  roles      = [aws_iam_role.allow_session_manager.name]
+  roles      = [aws_iam_role.server.name]
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_policy_attachment" "access_s3_bucket" {
+  name       = "access-s3-bucket"
+  roles      = [aws_iam_role.server.name]
+  policy_arn = aws_iam_policy.access_s3_bucket.arn
+}
+
+resource "aws_iam_policy" "access_s3_bucket" {
+  name   = "access-s3-bucket"
+  policy = data.aws_iam_policy_document.access_s3_bucket.json
+}
+
+data "aws_iam_policy_document" "access_s3_bucket" {
+  statement {
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject"
+    ]
+
+    resources = [
+      "${var.s3_bucket_arn}/*"
+    ]
+  }
 }
