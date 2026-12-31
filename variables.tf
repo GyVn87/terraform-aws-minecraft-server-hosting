@@ -20,7 +20,7 @@ variable "market_type" {
   }
 }
 
-variable "volume_size" {
+variable "ec2_volume_size" {
   description = "The storage size of the server (GB)"
   type        = number
   default     = 8
