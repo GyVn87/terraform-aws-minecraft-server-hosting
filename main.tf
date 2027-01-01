@@ -12,8 +12,6 @@ module "ec2_instance" {
 
 module "network" {
   source = "./modules/network"
-
-  cidr_block = var.vpc_cidr_block
 }
 
 module "s3_bucket" {

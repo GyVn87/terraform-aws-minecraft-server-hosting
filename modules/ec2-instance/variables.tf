@@ -29,12 +29,6 @@ variable "market_type" {
   }
 }
 
-variable "server_port" {
-  description = "The port where players can access your server"
-  type        = number
-  default     = 25565
-}
-
 variable "volume_size" {
   description = "The storage size of the server (GB)"
   type        = number
@@ -50,4 +44,10 @@ variable "instance_type" {
   description = "EC2 instance type to host the server"
   type        = string
   default     = "t4g.medium"
+}
+
+variable "server_port" {
+  description = "The port where players can access your server"
+  type        = number
+  default     = 25565
 }

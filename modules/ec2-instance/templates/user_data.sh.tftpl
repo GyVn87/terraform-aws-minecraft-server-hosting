@@ -1,0 +1,27 @@
+#!/bin/bash
+export SERVER_JAR_URL="${var_server_jar_url}"
+export MC_DIR="${var_server_dir_path}"
+export START_SCRIPT_PATH="${var_start_script_path}"
+
+# Install Java
+apt update -y
+apt install -y openjdk-25-jre-headless wget
+
+# Download server.jar
+mkdir -p "$MC_DIR"
+wget -q "$SERVER_JAR_URL" -O "$MC_DIR/server.jar"
+echo "eula=true" > "$MC_DIR/eula.txt"
+
+# Create a startup script
+cat << 'EOF' > $START_SCRIPT_PATH
+${var_start_script}
+EOF
+chmod +x $START_SCRIPT_PATH
+chown -R ubuntu:ubuntu "$MC_DIR"
+
+# Create custom service
+cat << 'EOF' > /etc/systemd/system/mc_server.service
+${var_mc_server_service}
+EOF
+systemctl daemon-reload
+systemctl enable --now mc_server.service

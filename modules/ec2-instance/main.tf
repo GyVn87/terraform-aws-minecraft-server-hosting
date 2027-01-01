@@ -1,3 +1,15 @@
+locals {
+  start_script_path = "/usr/local/bin/start.sh"
+  server_dir_path   = "/opt/minecraft"
+
+  mc_server_service = templatefile("${path.module}/templates/mc_server.service.tftpl", {
+    var_working_directory = local.server_dir_path
+    var_start_script_path = local.start_script_path
+  })
+
+  start_script = templatefile("${path.module}/template/start.sh.tftpl", {})
+}
+
 ##### EC2 Instance
 resource "aws_instance" "server" {
   instance_type               = var.instance_type
@@ -6,8 +18,13 @@ resource "aws_instance" "server" {
   vpc_security_group_ids      = [aws_security_group.server.id]
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.this.name
-  user_data = templatefile("${path.module}/templates/user_data.tftpl", {
-    server_jar_url = var.server_jar_url
+  user_data = templatefile("${path.module}/templates/user_data.sh.tftpl", {
+    var_server_jar_url    = var.server_jar_url
+    var_start_script_path = local.start_script_path
+    var_server_dir_path   = local.server_dir_path
+
+    var_mc_server_service = local.mc_server_service
+    var_start_script      = local.start_script
   })
 
   root_block_device {

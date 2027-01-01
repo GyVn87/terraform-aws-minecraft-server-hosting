@@ -1,0 +1,12 @@
+[Unit]
+Description=Minecraft Server Service
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=${var_working_directory}
+ExecStart=${var_start_script_path}
+Restart=no
+
+[Install]
+WantedBy=multi-user.target
