@@ -1,0 +1,61 @@
+#!/bin/bash
+
+AWS_REGION=${var_aws_region}
+BUCKET_NAME=${var_bucket_name}
+MC_DIR=${var_server_dir_path}
+
+CONFIG_FILES=(
+  "server.properties"
+  "ops.json"
+  "whitelist.json"
+  "banned-players.json"
+  "banned-ips.json"
+)
+
+log() {
+    echo "[restore] $*"
+}
+
+s3_object_exists() {
+    local key=$1
+    local out=$(aws s3api head-object  \
+                --bucket $BUCKET_NAME \
+                --key $key 2>&1 \
+                --region $AWS_REGION )
+    local result_code=$?
+
+    if [ $result_code -eq 0 ] then
+        return 0
+    fi
+
+    if echo $out | grep -qE '404|Not Found'; then
+        log "$key does not exists"
+        return 1
+    fi
+
+    log "There is an error while trying to check the object $key: $out"
+    return 2
+}
+
+restore_config() {
+    # Using $$ to prevent Terraform from interpolating this variable
+    for config in "$${CONFIG_FILES[@]}"; do
+        local local_path="$MC_DIR/$config"
+        local key="backup/config/$config"
+
+        if [ -f local_path ] then
+            log "$config already exists, skip"
+            continue
+        fi
+
+        if [ s3_object_exists $key ] then
+            log "Downloading $key from S3 bucket..."
+            aws s3 cp s3://$BUCKET_NAME/$key $local_path \
+            --region $AWS_REGION \
+            --only-show-errors
+            continue
+        fi
+    done
+}
+
+restore_config

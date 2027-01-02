@@ -3,6 +3,11 @@ variable "server_jar_url" {
   type        = string
 }
 
+variable "s3_bucket_arn" {
+  description = "The ARN of the S3 bucket which the EC2 instance can access to"
+  type = string
+}
+
 variable "hosting_region" {
   description = "The region where the server will be hosted"
   type        = string

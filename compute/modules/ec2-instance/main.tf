@@ -1,13 +1,15 @@
 locals {
-  start_script_path = "/usr/local/bin/start.sh"
+  script_dir_path = "/usr/local/bin"
   server_dir_path   = "/opt/minecraft"
 
   mc_server_service = templatefile("${path.module}/templates/mc_server.service.tftpl", {
     var_working_directory = local.server_dir_path
-    var_start_script_path = local.start_script_path
+    var_start_script_path = local.script_dir_path
   })
 
-  start_script = templatefile("${path.module}/template/start.sh.tftpl", {})
+  restore_script = templatefile("${path.module}/templates/restore.sh.tftpl", {})
+
+  start_script = templatefile("${path.module}/templates/start.sh.tftpl", {})
 }
 
 ##### EC2 Instance
@@ -20,10 +22,11 @@ resource "aws_instance" "server" {
   iam_instance_profile        = aws_iam_instance_profile.this.name
   user_data = templatefile("${path.module}/templates/user_data.sh.tftpl", {
     var_server_jar_url    = var.server_jar_url
-    var_start_script_path = local.start_script_path
+    var_script_dir_path = local.script_dir_path
     var_server_dir_path   = local.server_dir_path
 
     var_mc_server_service = local.mc_server_service
+    var_restore_script = local.restore_script
     var_start_script      = local.start_script
   })
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 export SERVER_JAR_URL="${var_server_jar_url}"
 export MC_DIR="${var_server_dir_path}"
-export START_SCRIPT_PATH="${var_start_script_path}"
+export SCRIPT_DIR_PATH="${var_script_dir_path}"
 
 # Install Java
 apt update -y
@@ -12,11 +12,17 @@ mkdir -p "$MC_DIR"
 wget -q "$SERVER_JAR_URL" -O "$MC_DIR/server.jar"
 echo "eula=true" > "$MC_DIR/eula.txt"
 
+# Create a restore script
+cat << 'EOF' > "$SCRIPT_DIR_PATH/restore.sh"
+${var_store_script}
+EOF
+chmod +x "$SCRIPT_DIR_PATH/restore.sh"
+
 # Create a startup script
-cat << 'EOF' > $START_SCRIPT_PATH
+cat << 'EOF' > "$SCRIPT_DIR_PATH/start.sh"
 ${var_start_script}
 EOF
-chmod +x $START_SCRIPT_PATH
+chmod +x "$SCRIPT_DIR_PATH/start.sh"
 chown -R ubuntu:ubuntu "$MC_DIR"
 
 # Create custom service

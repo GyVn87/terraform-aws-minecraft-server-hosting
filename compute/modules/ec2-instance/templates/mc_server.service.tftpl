@@ -5,7 +5,8 @@ After=network.target
 [Service]
 User=ubuntu
 WorkingDirectory=${var_working_directory}
-ExecStart=${var_start_script_path}
+ExecStartPre="${var_start_script_path}/restore.sh"
+ExecStart="${var_start_script_path}/start.sh"
 Restart=no
 
 [Install]
